@@ -1,68 +1,12 @@
-"use client";
-
+﻿"use client";
+import { useState } from "react";
 import { projects } from "@/lib/data";
-import { motion } from "framer-motion";
-
+const filters = ["All projects", "Web apps", "AI & experiments"] as const;
+function ProjectArtwork({ name }: { name: string }) {
+  return <div className={`project-art art-${name.toLowerCase()}`} aria-hidden="true"><span className="art-caption">PROJECT CONCEPT</span>{name === "Cutimate" ? <div className="mini-calendar"><div className="mini-heading"><span>Make room for a little escape.</span><span>✳</span></div><strong>Your next adventure starts here.</strong><div className="calendar-grid">{Array.from({ length: 21 }, (_, i) => <span key={i} className={[4, 5, 11, 12].includes(i) ? "holiday" : ""}>{i + 1}</span>)}</div><span className="calendar-label">Less planning. More living. ↗</span></div> : name === "DeenSeek" ? <div className="mini-chat"><div className="chat-symbol">✧</div><strong>A space for meaningful questions.</strong><div className="chat-question">Explore. Reflect. Understand. <span>↗</span></div><div className="chat-lines"><i /><i /><i /></div><span className="calendar-label">Knowledge with a connection.</span></div> : <div className="mini-room"><div className="room-window" /><div className="room-art">◒</div><div className="room-sofa" /><div className="room-table" /><div className="room-caption"><strong>Your space, reimagined.</strong><span>A little inspiration. A new perspective. ↗</span></div></div>}</div>;
+}
 export default function Projects() {
-  return (
-    <section id="projects" className="section-container py-24">
-      <motion.h2
-        className="section-title"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ type: "spring", stiffness: 110, damping: 20 }}
-      >
-        Projects
-      </motion.h2>
-      <div className="mt-10 grid gap-6 md:grid-cols-2">
-        {projects.map((project, index) => (
-          <motion.article
-            key={project.name}
-            className="group relative rounded-2xl p-[1px]"
-            initial={{ opacity: 0, y: 26 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ delay: index * 0.08, type: "spring", stiffness: 105, damping: 19 }}
-            whileHover={{ rotateX: -4, rotateY: 4, y: -5 }}
-            style={{ transformStyle: "preserve-3d", perspective: 1000 }}
-          >
-            <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-[var(--accent-primary)]/65 via-transparent to-[#7cff6b]/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-            <div className="glass-card relative rounded-2xl p-6">
-              <h3 className="font-[var(--font-syne)] text-2xl">{project.name}</h3>
-              <p className="muted-text mt-3 text-sm leading-7">{project.description}</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {project.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full border border-[var(--border)] px-3 py-1 text-xs text-[var(--text-muted)]"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-              <div className="mt-6 flex gap-4 text-sm">
-                <a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[var(--accent-primary)] hover:underline"
-                >
-                  GitHub
-                </a>
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[var(--text-primary)] hover:text-[var(--accent-primary)]"
-                >
-                  Live Demo
-                </a>
-              </div>
-            </div>
-          </motion.article>
-        ))}
-      </div>
-    </section>
-  );
+  const [filter, setFilter] = useState<(typeof filters)[number]>("All projects");
+  const visible = projects.filter(project => filter === "All projects" || (filter === "Web apps" ? !project.tags.includes("AI") : project.tags.includes("AI")));
+  return <section id="projects" className="section-container portfolio-section"><div className="section-heading"><div><p className="eyebrow">01 / SELECTED WORK</p><h2 className="section-title">Ideas turned into <span>something real.</span></h2></div><p>A few things I’ve built with curiosity,<br />care, and plenty of coffee.</p></div><div className="project-filters" role="group" aria-label="Filter projects">{filters.map(item => <button key={item} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}{item === "All projects" && <span>03</span>}</button>)}</div><p className="sr-only" role="status">Showing {visible.length} projects</p><div className="project-grid">{visible.map(project => <article key={project.name} className="project-card"><ProjectArtwork name={project.name} /><div className="project-content"><div className="project-title"><h3>{project.name}</h3><span aria-hidden="true">↗</span></div><p>{project.description}</p><div className="project-tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div><div className="project-links"><a href={project.liveUrl} target="_blank" rel="noreferrer" aria-label={`Open ${project.name} live demo`}>Explore project ↗</a><a href={project.githubUrl} target="_blank" rel="noreferrer" aria-label={`View ${project.name} source on GitHub`}>Source code ↗</a></div></div></article>)}</div></section>;
 }
