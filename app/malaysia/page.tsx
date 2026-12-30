@@ -107,7 +107,7 @@ export default function MalaysiaStationPage() {
                   download
                   className="text-[var(--ink-secondary)] transition hover:text-white"
                 >
-                  Download résumé ↓
+                  Download resume ↓
                 </a>
               </div>
             )}

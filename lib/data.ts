@@ -38,6 +38,8 @@ export type ExperienceItem = {
   role: string;
   dates: string;
   tag: string;
+  summary?: string;
+  stack?: string[];
   achievements: string[];
 };
 
@@ -46,6 +48,17 @@ export type EducationItem = {
   program: string;
   period: string;
   metric: string;
+};
+
+export type CertificateItem = {
+  title: string;
+  issuer: "Google" | "IBM" | "Anthropic" | "AWS";
+  issuerFull: string;
+  issued?: string;
+  credentialId?: string;
+  domain: string;
+  summary: string;
+  accentColor: string;
 };
 
 export const PROFILE = {
@@ -282,7 +295,115 @@ export const education: EducationItem[] = [
   },
 ];
 
+export const certificates: CertificateItem[] = [
+  {
+    title: "IBM AI Developer",
+    issuer: "IBM",
+    issuerFull: "IBM",
+    credentialId: "RK93U7WMYO64",
+    domain: "AI Engineering",
+    summary:
+      "End-to-end AI application engineering, LLM workflows, Python backends, and deployment.",
+    accentColor: "#60a5fa",
+  },
+  {
+    title: "Building Generative AI-Powered Applications with Python",
+    issuer: "IBM",
+    issuerFull: "IBM",
+    issued: "Nov 2026",
+    domain: "Generative AI · Python",
+    summary:
+      "Hands-on generative AI app integration with Python, prompt design, and model APIs.",
+    accentColor: "#60a5fa",
+  },
+  {
+    title: "Google Cybersecurity Professional Certificate",
+    issuer: "Google",
+    issuerFull: "Google",
+    issued: "Nov 2026",
+    credentialId: "9T3A2CP4IEXF",
+    domain: "Cybersecurity",
+    summary:
+      "Network defense, Linux, SQL security analysis, SIEM monitoring, and incident response.",
+    accentColor: "#34d399",
+  },
+  {
+    title: "Google IT Automation with Python Professional Certificate",
+    issuer: "Google",
+    issuerFull: "Google",
+    issued: "Nov 2026",
+    credentialId: "VOS7V227U0NH",
+    domain: "Automation · Python",
+    summary:
+      "Python scripting, Git workflows, debugging, testing, and automated cloud operations.",
+    accentColor: "#34d399",
+  },
+  {
+    title: "Google AI Professional Certificate",
+    issuer: "Google",
+    issuerFull: "Google",
+    issued: "Oct 2026",
+    credentialId: "QW7UGPL2T0N7",
+    domain: "Applied AI",
+    summary:
+      "Practical AI systems, prompt workflows, evaluation, and responsible real-world deployment.",
+    accentColor: "#34d399",
+  },
+  {
+    title: "AI Fluency Framework & Foundations",
+    issuer: "Anthropic",
+    issuerFull: "Anthropic",
+    issued: "Aug 2026",
+    credentialId: "85ka4svrgabw",
+    domain: "AI Fluency",
+    summary:
+      "Structured human-AI collaboration, delegation, critical verification, and safe AI craft.",
+    accentColor: "#c4b5fd",
+  },
+  {
+    title: "Google Project Management Professional Certificate",
+    issuer: "Google",
+    issuerFull: "Google · Coursera",
+    domain: "Project Management",
+    summary:
+      "Agile delivery, sprint planning, stakeholder alignment, and software project execution.",
+    accentColor: "#34d399",
+  },
+  {
+    title: "AWS Cloud Practitioner Essentials",
+    issuer: "AWS",
+    issuerFull: "Amazon Web Services",
+    domain: "Cloud Foundations",
+    summary:
+      "Core AWS cloud architecture, IAM security, compute, storage, and scalable pricing models.",
+    accentColor: "#fbbf24",
+  },
+];
+
 export const experience: ExperienceItem[] = [
+  {
+    company: "Professional Project · InQ",
+    role: "InQ Knowledge & Professional Development — Institutional Web Platform & CMS",
+    dates: "Professional Project",
+    tag: "Full-Stack Platform & CMS",
+    summary:
+      "Designed and built a full-stack institutional web platform and self-editable CMS for an advisory, research, and executive training institute, featuring role-verified cloud administration, interactive publishing, enquiry triage, and phased commerce modules.",
+    stack: [
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Vite",
+      "Express",
+      "Firebase (Firestore & Google Auth)",
+      "Resend API",
+    ],
+    achievements: [
+      "Built a responsive 5-page institutional web application (Home, About, Research & Consultancy, Training & Education, Knowledge Hub & Contact) with global search, audience-tailored navigation, and accessible editorial UI.",
+      "Developed a Google SSO-protected Admin Portal backed by Firebase Firestore with role-based security rules across 14 collections, enabling non-technical staff to publish programmes, events, publications, and site identity updates live without code changes.",
+      "Engineered an interactive digital newsletter workspace featuring a full-screen reading modal with adjustable typography, persistent cross-issue bookmarking, live polls, readiness scorecards, subscriber management, and Mailjet/MailerLite-ready static HTML export.",
+      "Implemented an end-to-end institutional enquiry and operations workflow with spam protection, server-side Resend email alerts, CSV/JSON export, and toggleable Phase 2 modules for event seat booking, paid/HRD Corp course enrolments, and verifiable certificate issuance.",
+    ],
+  },
   {
     company: "Freelance",
     role: "Freelance Developer",

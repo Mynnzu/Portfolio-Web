@@ -2,7 +2,14 @@
 
 import { useState } from "react";
 import { useRadio } from "@/components/RadioProvider";
-import { PROFILE, experience, projects, skills } from "@/lib/data";
+import IssuerLogo from "@/components/IssuerLogo";
+import {
+  PROFILE,
+  certificates,
+  experience,
+  projects,
+  skills,
+} from "@/lib/data";
 
 export default function RecruiterDrawer() {
   const { quickViewOpen, setQuickViewOpen, tuneTo } = useRadio();
@@ -60,7 +67,7 @@ export default function RecruiterDrawer() {
             download
             className="hud-mono rounded border border-white bg-white px-3 py-1.5 font-medium text-[#050507] transition hover:bg-[#d8d0ff]"
           >
-            Download Résumé ↓
+            Download Resume ↓
           </a>
           <button
             type="button"
@@ -169,11 +176,63 @@ export default function RecruiterDrawer() {
                 <p className="hud-mono text-[10px] text-[#a78bfa]">
                   {item.company}
                 </p>
+                {item.summary && (
+                  <p className="mt-1.5 text-xs leading-relaxed text-white/85">
+                    {item.summary}
+                  </p>
+                )}
+                {item.stack && item.stack.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {item.stack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="hud-mono rounded border border-white/10 bg-white/[0.03] px-1.5 py-0.5 text-[9px] text-[#d8d0ff]"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                )}
                 <ul className="mt-2 list-disc space-y-1 pl-4 text-xs leading-relaxed text-[var(--ink-secondary)]">
                   {item.achievements.map((a) => (
                     <li key={a}>{a}</li>
                   ))}
                 </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Professional Certificates */}
+        <section className="mt-8">
+          <h3 className="hud-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink-dim)]">
+            Professional Certificates ({certificates.length})
+          </h3>
+          <div className="mt-3 space-y-2">
+            {certificates.map((cert) => (
+              <div
+                key={cert.title}
+                className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/[0.02] px-3.5 py-2.5"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03]">
+                    <IssuerLogo issuer={cert.issuer} size="sm" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-medium text-white">
+                      {cert.title}
+                    </p>
+                    <p className="hud-mono mt-0.5 text-[10px] text-[var(--ink-secondary)]">
+                      {cert.issuerFull}
+                      {cert.credentialId ? ` · ID ${cert.credentialId}` : ""}
+                    </p>
+                  </div>
+                </div>
+                {cert.issued && (
+                  <span className="hud-mono shrink-0 text-[10px] text-[var(--ink-dim)]">
+                    {cert.issued}
+                  </span>
+                )}
               </div>
             ))}
           </div>

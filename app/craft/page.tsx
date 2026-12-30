@@ -3,15 +3,34 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRadio } from "@/components/RadioProvider";
 import ScrambleText from "@/components/ScrambleText";
-import { education, experience, skills, type SkillItem } from "@/lib/data";
+import IssuerLogo from "@/components/IssuerLogo";
+import {
+  PROFILE,
+  certificates,
+  education,
+  experience,
+  skills,
+  type CertificateItem,
+  type SkillItem,
+} from "@/lib/data";
 import { radioAudio } from "@/lib/audio";
 
 type SkillCategoryFilter = "All" | SkillItem["category"];
+type CertIssuerFilter = "All" | CertificateItem["issuer"];
+
 const SKILL_FILTERS: SkillCategoryFilter[] = [
   "All",
   "Frontend",
   "Backend & Data",
   "Cloud & Craft",
+];
+
+const CERT_FILTERS: CertIssuerFilter[] = [
+  "All",
+  "Google",
+  "IBM",
+  "Anthropic",
+  "AWS",
 ];
 
 function smoothstep(edge0: number, edge1: number, x: number) {
@@ -23,6 +42,8 @@ export default function CraftStationPage() {
   const { scrollTargetRef, craftRegistration, setCraftRegistration, tuneTo } =
     useRadio();
   const [openIdx, setOpenIdx] = useState<number>(0);
+  const [certFilter, setCertFilter] = useState<CertIssuerFilter>("All");
+  const [copiedCertId, setCopiedCertId] = useState<string | null>(null);
   const [skillFilter, setSkillFilter] = useState<SkillCategoryFilter>("All");
   const [activeSkill, setActiveSkill] = useState<SkillItem>(skills[1]); // Next.js default
 
@@ -108,6 +129,24 @@ export default function CraftStationPage() {
     // Land right below the fixed top HUD where the particle quote has dissolved to 0%
     const targetY = Math.max(stage.offsetHeight - 110, 0);
     window.scrollTo({ top: targetY, behavior: "smooth" });
+  };
+
+  const visibleCerts = useMemo(() => {
+    if (certFilter === "All") return certificates;
+    return certificates.filter((c) => c.issuer === certFilter);
+  }, [certFilter]);
+
+  const copyCredentialId = async (id: string) => {
+    try {
+      await navigator.clipboard.writeText(id);
+      setCopiedCertId(id);
+      radioAudio.playTick(1360);
+      window.setTimeout(() => {
+        setCopiedCertId((prev) => (prev === id ? null : prev));
+      }, 2000);
+    } catch {
+      // Clipboard may be blocked in non-secure contexts
+    }
   };
 
   const visibleSkills = useMemo(() => {
@@ -295,6 +334,25 @@ export default function CraftStationPage() {
 
                   {isOpen && (
                     <div className="border-t border-white/10 px-5 pb-5 pt-4 sm:pl-14">
+                      {item.summary && (
+                        <p className="mb-4 text-sm leading-7 text-white/85">
+                          {item.summary}
+                        </p>
+                      )}
+
+                      {item.stack && item.stack.length > 0 && (
+                        <div className="mb-4 flex flex-wrap gap-1.5">
+                          {item.stack.map((tech) => (
+                            <span
+                              key={tech}
+                              className="hud-mono rounded-md border border-[#8b7aff]/30 bg-[#8b7aff]/[0.08] px-2.5 py-0.5 text-[10px] text-[#d8d0ff]"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
                       <ul className="space-y-2.5 text-sm leading-7 text-[var(--ink-secondary)]">
                         {item.achievements.map((ach) => (
                           <li key={ach} className="flex items-start gap-2.5">
@@ -311,6 +369,161 @@ export default function CraftStationPage() {
                 </div>
               );
             })}
+          </div>
+        </section>
+
+        {/* Professional Certificates & Credentials */}
+        <section
+          aria-label="Professional certificates"
+          className="mt-16"
+        >
+          <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 md:flex-row md:items-end">
+            <div>
+              <p className="hud-mono text-[10px] uppercase tracking-[0.16em] text-[#a78bfa]">
+                verified credentials · {String(certificates.length).padStart(2, "0")} total
+              </p>
+              <h2 className="mt-1.5 text-2xl font-semibold tracking-[-0.03em] text-white sm:text-3xl">
+                Professional certificates.
+              </h2>
+            </div>
+
+            <div
+              className="hud-mono flex flex-wrap gap-1.5"
+              role="group"
+              aria-label="Filter certificates by issuer"
+            >
+              {CERT_FILTERS.map((issuer) => {
+                const count =
+                  issuer === "All"
+                    ? certificates.length
+                    : certificates.filter((c) => c.issuer === issuer).length;
+                return (
+                  <button
+                    key={issuer}
+                    type="button"
+                    aria-pressed={certFilter === issuer}
+                    onClick={() => {
+                      setCertFilter(issuer);
+                      radioAudio.playTick(1080);
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] transition ${
+                      certFilter === issuer
+                        ? "border-[#8b7aff] bg-[#8b7aff]/18 text-white shadow-[0_0_16px_rgba(139,122,255,0.2)]"
+                        : "border-white/12 bg-white/[0.02] text-[var(--ink-secondary)] hover:border-white/30 hover:text-white"
+                    }`}
+                  >
+                    {issuer !== "All" && (
+                      <IssuerLogo issuer={issuer} size="sm" />
+                    )}
+                    <span>
+                      {issuer} ({String(count).padStart(2, "0")})
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            {visibleCerts.map((cert) => (
+              <article
+                key={cert.title}
+                className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#08080f]/94 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/25"
+              >
+                {/* Subtle brand-tinted top accent line & radial ambient corner glow */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-75"
+                  style={{
+                    background: `linear-gradient(90deg, ${cert.accentColor}, rgba(255,255,255,0.06) 65%, transparent)`,
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -left-8 -top-8 h-28 w-28 rounded-full opacity-[0.07] blur-2xl transition-opacity duration-300 group-hover:opacity-[0.14]"
+                  style={{ backgroundColor: cert.accentColor }}
+                />
+
+                <div className="relative">
+                  {/* Top Row: Framed Issuer Logo Tile + Issuer Info + Date Pill */}
+                  <div className="flex items-start gap-3.5">
+                    <div
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[0.04]"
+                      style={{
+                        boxShadow: `inset 0 0 18px ${cert.accentColor}18`,
+                      }}
+                    >
+                      <IssuerLogo issuer={cert.issuer} size="md" />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="hud-mono truncate text-[10px] font-medium text-[var(--ink-secondary)]">
+                          {cert.issuerFull}
+                        </span>
+                        <span className="hud-mono shrink-0 rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[9px] text-[var(--ink-dim)]">
+                          {cert.issued ?? "Verified"}
+                        </span>
+                      </div>
+
+                      <h3 className="mt-1 text-[15px] font-semibold leading-snug tracking-[-0.015em] text-white">
+                        {cert.title}
+                      </h3>
+                    </div>
+                  </div>
+
+                  {/* Concise Focus Summary */}
+                  <p className="mt-3.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                    {cert.summary}
+                  </p>
+                </div>
+
+                {/* Footer Row: Domain Tag + Credential Copy / Verify */}
+                <div className="hud-mono relative mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3.5 text-[10px]">
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.025] px-2 py-0.5 text-[9px] text-[#c4b5fd]">
+                    <span
+                      className="h-1.5 w-1.5 rounded-full"
+                      style={{ backgroundColor: cert.accentColor }}
+                    />
+                    {cert.domain}
+                  </span>
+
+                  <div className="flex items-center gap-3">
+                    {cert.credentialId && (
+                      <button
+                        type="button"
+                        onClick={() => copyCredentialId(cert.credentialId!)}
+                        title="Click to copy credential ID"
+                        className="rounded border border-white/10 bg-white/[0.02] px-2 py-0.5 text-[9px] text-[var(--ink-secondary)] transition hover:border-[#8b7aff]/60 hover:text-white"
+                      >
+                        {copiedCertId === cert.credentialId
+                          ? "Copied ✓"
+                          : `ID ${cert.credentialId}`}
+                      </button>
+                    )}
+                    <a
+                      href={`${PROFILE.linkedin}/details/certifications/`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[10px] text-white/80 transition hover:text-[#c4b5fd]"
+                    >
+                      Verify ↗
+                    </a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="hud-mono mt-4 flex justify-end text-[10px]">
+            <a
+              href={`${PROFILE.linkedin}/details/certifications/`}
+              target="_blank"
+              rel="noreferrer"
+              className="text-[var(--ink-secondary)] transition hover:text-white"
+            >
+              View all credentials on LinkedIn ↗
+            </a>
           </div>
         </section>
 

@@ -230,7 +230,7 @@ export default function SignalStationPage() {
           download
           className="text-[#c4b5fd] transition hover:text-white"
         >
-          Résumé PDF ↓
+          Resume PDF ↓
         </a>
       </div>
     </div>

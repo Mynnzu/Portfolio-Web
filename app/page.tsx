@@ -135,7 +135,7 @@ export default function HomePage() {
                   download
                   className="hud-mono rounded-full border border-white/18 bg-white/[0.03] px-4 py-2 text-[11px] text-white transition hover:border-[#8b7aff] sm:px-5 sm:py-2.5 sm:text-xs"
                 >
-                  Download résumé ↓
+                  Download resume ↓
                 </a>
                 <button
                   type="button"

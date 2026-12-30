@@ -215,7 +215,7 @@ export default function TelemetryHud() {
           </div>
         </div>
 
-        {/* TOP-RIGHT: Station Switcher, [esc], Résumé PDF & Recruiter Quick-View */}
+        {/* TOP-RIGHT: Station Switcher, [esc], Resume PDF & Recruiter Quick-View */}
         <div className="pointer-events-auto flex flex-col items-end gap-2">
           <nav
             aria-label="Radio stations"
@@ -272,7 +272,7 @@ export default function TelemetryHud() {
               onMouseEnter={() => radioAudio.playTick(1180)}
               className="hud-mono hidden rounded border border-white/12 bg-white/[0.03] px-2.5 py-1 text-[10px] text-[var(--ink-secondary)] transition hover:border-[#8b7aff]/60 hover:text-white sm:inline-block"
             >
-              résumé ↓
+              resume ↓
             </a>
             <button
               type="button"
@@ -335,7 +335,7 @@ export default function TelemetryHud() {
                   onClick={() => setMobileMenuOpen(false)}
                   className="hud-mono text-[10px] text-[#c4b5fd]"
                 >
-                  résumé ↓
+                  resume ↓
                 </a>
                 <div className="hud-mono flex items-center gap-3 text-[10px] text-[var(--ink-secondary)]">
                   <a href={PROFILE.github} target="_blank" rel="noreferrer">
