@@ -1,4 +1,0 @@
-﻿import { experience } from "@/lib/data";
-export default function Experience() {
-  return <section id="experience" className="section-container portfolio-section"><div className="section-heading"><div><p className="eyebrow">02 / THE JOURNEY SO FAR</p><h2 className="section-title">Learning by <span>doing.</span></h2></div><p>Every project, person, and experience<br />brings a new perspective.</p></div><div className="experience-list">{experience.map((item, index) => <details className="experience-item" key={item.role} open={index === 0}><summary><span className="experience-number">0{index + 1}</span><span className="experience-role"><strong>{item.role}</strong><span>{item.company}</span></span><span className="experience-date">{item.dates}</span><span className="experience-toggle" aria-hidden="true">+</span></summary><ul>{item.achievements.map(achievement => <li key={achievement}>{achievement}</li>)}</ul></details>)}</div></section>;
-}
